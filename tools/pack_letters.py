@@ -1,9 +1,8 @@
-"""Make a private letter pack for Dad's Mailbox: one file with the photos, clips and words inside.
+"""Build Dad's Mailbox letters: one file with the photos, clips and words inside.
 
-    python tools/pack_letters.py        # family/letters.json -> family/family.letters.json
+    python tools/pack_letters.py        # family/letters.json -> letters/letters.json
 
-Send family/family.letters.json privately (never commit it: family/ is git-ignored). On her device:
-open the game, hold the gear, "Add family letters", and pick the file.
+letters/letters.json is PUBLIC once pushed: anyone can see what is in it. The originals in family/ are not.
 Each letter: id, planet (Mars, Pluto or Saturn), text (a list of sentences), and any of these file
 names from family/: photo, audio (your own voice reading it), video (your message), intro (a Booboo clip).
 """
@@ -24,6 +23,7 @@ for l in pack['letters']:
             f = DIR / l[k]
             l[k] = f'data:{mimetypes.guess_type(f.name)[0]};base64,' + base64.b64encode(f.read_bytes()).decode()
 pack['app'] = 'booboos-town-letters'
-out = DIR / 'family.letters.json'
+out = Path(__file__).resolve().parent.parent / 'letters' / 'letters.json'
+out.parent.mkdir(exist_ok=True)
 out.write_text(json.dumps(pack, ensure_ascii=False), encoding='utf8')
 print(f'{out}: {len(ids)} letters, {out.stat().st_size / 1e6:.1f} MB')

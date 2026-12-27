@@ -2,6 +2,6 @@ node_modules/
 *.log
 __pycache__/
 
-# family photos, names and letters never belong in this public repo
+# originals stay on this computer; only the finished letters/letters.json is published
 family/
 *.letters.json

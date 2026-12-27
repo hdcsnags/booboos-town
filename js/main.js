@@ -8,7 +8,6 @@ import { bakeryScene } from './scenes/bakery.js';
 import { trainsScene } from './scenes/trains.js';
 import { mailboxScene } from './scenes/mailbox.js';
 import { musicScene } from './scenes/music.js';
-import { importLetters, removeLetters } from './letters.js';
 import { el, txt, node, stage, W, H } from './ui.js';
 import { booboFull, pinkCar, cloud, sun, flower, lin, shadow } from './art.js';
 import { unlockAudio, sfx } from './audio.js';
@@ -86,13 +85,6 @@ $('pRate').addEventListener('input', e => { state.rate = +e.target.value; save()
 $('pVoiceSel').addEventListener('change', e => { state.voiceName = e.target.value; save(); loadVoices(); });
 $('pTest').addEventListener('click', () => { unlockAudio(); say("Hi! I'm Booboo, and this is my town!"); });
 $('pReset').addEventListener('click', () => { if (confirm('Reset all stars and big words?')) { resetProgress(); openParent(); } });
-$('pLetters').addEventListener('change', async e => {
-  const f = e.target.files[0], note = $('pLettersNote'); if (!f) return;
-  try { const n = await importLetters(f); note.textContent = `${n} letter${n === 1 ? '' : 's'} added. They are kept only on this device.`; }
-  catch (err) { note.textContent = "That file could not be added. Please pick the letter pack (it ends in .letters.json)."; }
-  e.target.value = '';
-});
-$('pLettersDel').addEventListener('click', async () => { if (confirm('Remove the family letters from this device?')) { await removeLetters().catch(() => {}); $('pLettersNote').textContent = 'Letters removed.'; } });
 $('pClose').addEventListener('click', () => { panel.hidden = true; if (stage().dataset.scene === 'town') go('town'); });
 
 $('rotate').addEventListener('click', () => document.body.classList.add('rotate-ok'));
