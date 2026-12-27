@@ -6,8 +6,11 @@ import { spaceScene } from './scenes/space.js';
 import { gardenScene } from './scenes/garden.js';
 import { bakeryScene } from './scenes/bakery.js';
 import { trainsScene } from './scenes/trains.js';
+import { mailboxScene } from './scenes/mailbox.js';
+import { musicScene } from './scenes/music.js';
+import { importLetters, removeLetters } from './letters.js';
 import { el, txt, node, stage, W, H } from './ui.js';
-import { booboFull, pinkCar, cloud, sun, flower } from './art.js';
+import { booboFull, pinkCar, cloud, sun, flower, lin, shadow } from './art.js';
 import { unlockAudio, sfx } from './audio.js';
 import { state, save, resetProgress } from './state.js';
 import { voiceList, loadVoices, say, canSpeak, loadRecorded, hush } from './speech.js';
@@ -19,8 +22,10 @@ async function title(run) {
   el('stop', { offset: 0, 'stop-color': '#ffd1e8' }, g); el('stop', { offset: 1, 'stop-color': '#c9ecff' }, g);
   el('rect', { width: W, height: H, fill: 'url(#tSky)' }, s);
   sun(s, { x: 1400, y: 140, s: .9 });
+  el('path', { d: 'M0 640 Q300 520 640 620 T1600 560 V900 H0Z', fill: lin('#c3e59a') }, s);
   cloud(s, { x: 230, y: 130, s: .8 }); cloud(s, { x: 1050, y: 90, s: .55 });
-  el('path', { d: 'M0 700 Q400 640 800 690 T1600 670 L1600 900 L0 900Z', fill: '#a5d66f' }, s);
+  el('path', { d: 'M0 700 Q400 640 800 690 T1600 670 L1600 900 L0 900Z', fill: lin('#a5d66f') }, s);
+  shadow(s, 150, 20, { x: 400, y: 682 }); shadow(s, 170, 20, { x: 1200, y: 750 });
   [[150, 800], [330, 760], [1300, 790], [1480, 820], [980, 850]].forEach(([x, y], i) => flower(s, x, y, ['#ff80ab', '#ffd54f', '#ce93d8', '#ff8a65', '#80deea'][i]));
   txt(s, 800, 150, "Booboo's Town", 120, { fill: '#ff4f9a', stroke: '#fff', 'stroke-width': 10, 'paint-order': 'stroke', 'font-weight': 700 });
   txt(s, 800, 250, 'Science  •  Numbers  •  Coding', 40, { fill: '#7e57c2', 'font-weight': 600 });
@@ -46,6 +51,8 @@ scenes.space = spaceScene;
 scenes.garden = gardenScene;
 scenes.bakery = bakeryScene;
 scenes.trains = trainsScene;
+scenes.mailbox = mailboxScene;
+scenes.music = musicScene;
 
 /* ---------- grown-ups panel: hold the gear ---------- */
 const $ = id => document.getElementById(id);
@@ -79,6 +86,13 @@ $('pRate').addEventListener('input', e => { state.rate = +e.target.value; save()
 $('pVoiceSel').addEventListener('change', e => { state.voiceName = e.target.value; save(); loadVoices(); });
 $('pTest').addEventListener('click', () => { unlockAudio(); say("Hi! I'm Booboo, and this is my town!"); });
 $('pReset').addEventListener('click', () => { if (confirm('Reset all stars and big words?')) { resetProgress(); openParent(); } });
+$('pLetters').addEventListener('change', async e => {
+  const f = e.target.files[0], note = $('pLettersNote'); if (!f) return;
+  try { const n = await importLetters(f); note.textContent = `${n} letter${n === 1 ? '' : 's'} added. They are kept only on this device.`; }
+  catch (err) { note.textContent = "That file could not be added. Please pick the letter pack (it ends in .letters.json)."; }
+  e.target.value = '';
+});
+$('pLettersDel').addEventListener('click', async () => { if (confirm('Remove the family letters from this device?')) { await removeLetters().catch(() => {}); $('pLettersNote').textContent = 'Letters removed.'; } });
 $('pClose').addEventListener('click', () => { panel.hidden = true; if (stage().dataset.scene === 'town') go('town'); });
 
 $('rotate').addEventListener('click', () => document.body.classList.add('rotate-ok'));

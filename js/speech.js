@@ -147,7 +147,7 @@ function stopAudio() {
 }
 
 /** Speak (and caption) text. Resolves when finished, or when something newer interrupts it. */
-export function say(text, { caption = text } = {}) {
+export function say(text, { caption = text, device = false } = {}) { // device: private words, never matched to recorded clips
   return new Promise(res => {
     const g = ++gen;
     let done = false, t1 = 0, t2 = 0;
@@ -157,11 +157,11 @@ export function say(text, { caption = text } = {}) {
     stopAudio();
     const rate = state.rate || 1;
     const est = (900 + text.length * 75) / rate / (window.BT_FAST || 1);
-    if (window.BT_FAST && VO) resolve(text); // tests: report lines that aren't recorded
+    if (window.BT_FAST && VO && !device) resolve(text); // tests: report lines that aren't recorded
     if (!state.voice || window.BT_FAST) { t2 = setTimeout(fin, est); return; }
     try { if (can) speechSynthesis.cancel(); } catch (e) {}
     t2 = setTimeout(fin, est * 1.6 + 6000); // safety net: some engines never report the end
-    if (VO && VO.v === recorded()) {
+    if (!device && VO && VO.v === recorded()) {
       const items = resolve(text);
       const audios = items.map(it => { if (!it.f) return null; const a = new Audio(VO.dir + it.f); a.preload = 'auto'; return a; });
       let k = 0;

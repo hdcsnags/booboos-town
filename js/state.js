@@ -6,6 +6,8 @@ const DEF = {
   voice: true, voiceMode: 'jenny', voiceName: '', rate: 1,   // voiceMode: jenny | ava | device
   sfx: true,
   stars: { spider: 0, rainbow: 0, space: 0, garden: 0, bakery: 0, trains: 0, code: 0 },
+  read: [],                     // letters already opened
+  song: null,                   // her last Music Room recording: [[pad, ms], ...]
   words: [],
   seen: {},                     // one-time intros already given
 };
@@ -15,6 +17,8 @@ export const state = { ...structuredClone(DEF), ...s };
 state.stars = { ...DEF.stars, ...(s.stars || {}) };
 state.seen = { ...(s.seen || {}) };
 if (!Array.isArray(state.words)) state.words = [];
+if (!Array.isArray(state.read)) state.read = [];
+if (!Array.isArray(state.song)) state.song = null;
 if (!['jenny', 'ava', 'device'].includes(state.voiceMode)) state.voiceMode = 'jenny';
 
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }

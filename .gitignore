@@ -1,3 +1,7 @@
 node_modules/
 *.log
 __pycache__/
+
+# family photos, names and letters never belong in this public repo
+family/
+*.letters.json

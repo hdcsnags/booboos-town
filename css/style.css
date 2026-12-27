@@ -100,3 +100,14 @@ body { font-family: 'Fredoka', 'Baloo 2', system-ui, sans-serif; color: var(--in
   }
 }
 #pVoiceRow[hidden] { display: none; }
+
+/* eyes that blink, drums that bounce */
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+.hit { transform-box: fill-box; transform-origin: center; animation: hit .22s ease-out; }
+@keyframes hit { 30% { transform: scale(.92); filter: brightness(1.35); } }
+.hop { transform-box: fill-box; transform-origin: 50% 100%; animation: hop .28s ease-out; }
+@keyframes hop { 45% { transform: translateY(-20px) scale(1.04, .97); } }
+.clip { position: fixed; inset: 0; z-index: 9; background: #000; display: flex; align-items: center; justify-content: center; }
+.clip video { width: 100%; height: 100%; object-fit: contain; }
+.clip button { position: absolute; top: 10px; right: 10px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); font-size: 26px; }

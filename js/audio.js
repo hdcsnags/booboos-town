@@ -58,3 +58,39 @@ export const sfx = {
   launch() { noise(2.5, { vol: .25, freq: 150, sweep: 4, q: .5 }); },
   click() { tone(1200, .03, { vol: .05, type: 'square' }); },
 };
+
+/* ---------- Music Room instruments (they always sound, even with sound effects off) ---------- */
+let master = null;
+function out() {
+  if (!master) { master = ctx.createDynamicsCompressor(); master.connect(ctx.destination); } // many fingers at once must not distort
+  return master;
+}
+function env(vol, dur, t) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  g.connect(out()); return g;
+}
+function osc(freq, dur, vol, { type = 'sine', to = 0, at = 0 } = {}) {
+  const t = ctx.currentTime + at, o = ctx.createOscillator();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur * .6);
+  o.connect(env(vol, dur, t)); o.start(t); o.stop(t + dur + .02);
+}
+let hiss = null;
+function brush(dur, vol, freq, { type = 'highpass', at = 0 } = {}) {
+  if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ctx.currentTime + at, n = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+  n.buffer = hiss; f.type = type; f.frequency.value = freq; n.connect(f).connect(env(vol, dur, t)); n.start(t); n.stop(t + dur + .02);
+}
+const KIT = {
+  kick() { osc(120, .6, .9, { to: 38 }); brush(.03, .2, 2000); },
+  crash() { brush(1.7, .4, 5000); [3200, 4730, 6110].forEach(f => osc(f, 1.1, .03, { type: 'square' })); },
+  ride() { brush(.5, .13, 8000); [2900, 4350].forEach(f => osc(f, .8, .05, { type: 'triangle' })); },
+  tomLow() { osc(130, .5, .7, { to: 72 }); },
+  tomHigh() { osc(230, .35, .6, { to: 130 }); },
+  snare() { osc(200, .16, .45, { to: 130 }); brush(.22, .4, 1800); },
+  clap() { [0, .015, .03].forEach(at => brush(.13, .35, 1500, { type: 'bandpass', at })); },
+  hat() { brush(.07, .3, 8000); },
+  bell() { [1568, 3150, 4710].forEach((f, i) => osc(f, 1.2 - i * .3, .18 / (i + 1))); },
+  piano(semi = 0) { const f = 261.63 * 2 ** (semi / 12); osc(f, 1.5, .4, { type: 'triangle' }); osc(f * 2, .9, .12); osc(f * 3, .5, .05); },
+};
+export function instrument(name, note) { if (ctx) try { KIT[name](note); } catch (e) {} }

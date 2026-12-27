@@ -1,5 +1,5 @@
 import { el, txt, node, stage, svgPoint, burst, bigWord, button, wrapText, pulse, shake, W, H } from './ui.js';
-import { spiderHouse, rainbowLab, spaceCenter, homeHouse, gardenLab, bakery, trainStation, pinkCar, rover, tree, flower, cloud } from './art.js';
+import { spiderHouse, rainbowLab, spaceCenter, homeHouse, gardenLab, bakery, trainStation, musicRoom, mailbox, shadow, lin, ball, heartPath, pinkCar, rover, tree, flower, cloud } from './art.js';
 import { state, save, lv, pick } from './state.js';
 import { sfx } from './audio.js';
 import { say } from './speech.js';
@@ -7,6 +7,7 @@ import { go } from './nav.js';
 import { ease, ABORT } from './run.js';
 const safe = p => p && p.catch && p.catch(e => { if (e !== ABORT) console.error(e); });
 import { WORDS } from './words.js';
+import { loadLetters } from './letters.js';
 
 /* ---------- the grid ---------- */
 const T = 130, X0 = 20, Y0 = 60, COLS = 9, ROWS = 6;
@@ -26,6 +27,7 @@ const PLACES = {
   garden: { name: 'Garden Lab', emoji: '🌱', x: 745, y: 566, stop: [5, 4], draw: gardenLab },
   bakery: { name: 'Number Bakery', emoji: '🧁', x: 995, y: 566, stop: [7, 4], draw: bakery },
   trains: { name: 'Train Station', emoji: '🚂', x: 605, y: 858, stop: [4, 4], draw: trainStation },
+  music: { name: 'Music Room', emoji: '🎵', x: 605, y: 202, stop: [4, 1], draw: musicRoom },
 };
 
 function bfs(from, to) {
@@ -56,9 +58,17 @@ export async function town(run, arg) {
 
   /* ----- background ----- */
   const map = el('g', {}, s);
-  el('rect', { width: W, height: H, fill: '#a5d66f' }, map);
+  el('rect', { width: W, height: H, fill: lin('#9fd36c') }, map);
   el('rect', { width: 1200, height: 118, fill: 'url(#skyG)' }, map);
-  el('path', { d: 'M0 118 Q300 100 600 118 T1200 118 L1200 130 L0 130Z', fill: '#a5d66f' }, map);
+  el('path', { d: 'M0 118 Q120 40 270 96 T560 84 T860 92 T1200 70 V150 H0Z', fill: lin('#8ccf9a') }, map);
+  el('path', { d: 'M0 122 Q300 88 600 118 T1200 112 V170 H0Z', fill: '#b9e08c' }, map);
+  // mown stripes, tufts and daisies so the grass isn't flat
+  for (let i = 0; i < 12; i++) el('rect', { x: i * 104, y: 122, width: 52, height: 778, fill: '#fff', opacity: .05 }, map);
+  for (let i = 0; i < 60; i++) {
+    const x = 20 + (i * 211) % 1170, y = 185 + (i * 137) % 700;
+    if (i % 4) el('path', { d: `M${x} ${y} q-3 -10 -7 -12 M${x} ${y} q0 -10 1 -15 M${x} ${y} q3 -9 8 -11`, fill: 'none', stroke: '#6fae45', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, map);
+    else { el('circle', { cx: x, cy: y, r: 5, fill: '#fff' }, map); el('circle', { cx: x, cy: y, r: 2.2, fill: '#ffca28' }, map); }
+  }
   const clouds = el('g', {}, map);
   const cl = [cloud(clouds, { x: 150, y: 50, s: .45 }), cloud(clouds, { x: 700, y: 36, s: .38 })];
   let cx0 = [150, 700];
@@ -75,13 +85,17 @@ export async function town(run, arg) {
   // roads
   const roads = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, map);
   const roadPath = `M${cx(0)} ${cy(1)} H${cx(8)} M${cx(0)} ${cy(4)} H${cx(8)} M${cx(0)} ${cy(1)} V${cy(4)} M${cx(4)} ${cy(1)} V${cy(4)} M${cx(8)} ${cy(1)} V${cy(4)}`;
-  el('path', { d: roadPath, stroke: '#8a9aa3', 'stroke-width': 98 }, roads);
-  el('path', { d: roadPath, stroke: '#6f8089', 'stroke-width': 84 }, roads);
+  el('path', { d: roadPath, stroke: '#3c5a2c', 'stroke-width': 112, opacity: .16, transform: 'translate(0 7)' }, roads);
+  el('path', { d: roadPath, stroke: '#e9e2d4', 'stroke-width': 106 }, roads);
+  el('path', { d: roadPath, stroke: '#c9bfae', 'stroke-width': 92 }, roads);
+  el('path', { d: roadPath, stroke: '#66737f', 'stroke-width': 86 }, roads);
+  el('path', { d: roadPath, stroke: '#73818d', 'stroke-width': 62 }, roads);
   el('path', { d: roadPath, stroke: '#fff', 'stroke-width': 5, 'stroke-dasharray': '22 20', opacity: .8 }, roads);
 
   // pond + trees in the left block
   const pond = node(map, 345, 452); pond.inner.classList.add('tap');
-  el('ellipse', { rx: 150, ry: 78, fill: '#64b5f6', stroke: '#90caf9', 'stroke-width': 8 }, pond.inner);
+  el('ellipse', { rx: 150, ry: 78, fill: ball('#4aa8ee'), stroke: '#e8dcb5', 'stroke-width': 12 }, pond.inner);
+  for (const [x, y] of [[-60, 30], [20, -36], [30, 44]]) el('path', { d: `M${x} ${y} q12 -7 24 0 t24 0`, fill: 'none', stroke: '#d8efff', 'stroke-width': 3, 'stroke-linecap': 'round', class: 'twinkle' }, pond.inner);
   el('ellipse', { cx: -40, cy: -10, rx: 40, ry: 12, fill: '#bbdefb', opacity: .7 }, pond.inner);
   el('ellipse', { cx: 70, cy: 20, rx: 22, ry: 12, fill: '#81c784' }, pond.inner);
   txt(pond.inner, 70, 14, '🐸', 26, { class: 'emoji' });
@@ -95,6 +109,7 @@ export async function town(run, arg) {
   for (const k in PLACES) {
     const P = PLACES[k];
     const n = node(map, P.x, P.y); n.inner.classList.add('tap', 'bldg');
+    shadow(n, 125, 20); n.appendChild(n.inner);
     P.draw(n.inner);
     const st = state.stars[k] || 0;
     if (st) {
@@ -109,7 +124,21 @@ export async function town(run, arg) {
     if (k === 'space' && st) txt(n.inner, -130, -150, '✨', 34, { class: 'emoji twinkle' });
     n.inner.addEventListener('pointerdown', e => { e.stopPropagation(); safe(onPlace(k)); });
   }
-  const home = node(map, 865, 858); home.inner.classList.add('tap', 'bldg'); homeHouse(home.inner);
+  /* Dad's Mailbox, beside Booboo's house: it glows while there is a letter she hasn't opened */
+  const mail = node(map, 1015, 862); shadow(mail, 62, 12); mail.appendChild(mail.inner); mail.inner.classList.add('tap'); mail.inner.dataset.mailbox = '1';
+  mailbox(mail.inner, { s: .74 });
+  loadLetters().then(p => {
+    if (!run.alive || p.letters.every(l => state.read.includes(l.id))) return;
+    pulse(mail.inner);
+    for (const [x, y, d] of [[960, 740, 0], [1068, 728, .8]]) { const h = el('path', { d: heartPath(x, y, 13), fill: lin('#ff4f81'), class: 'float', 'pointer-events': 'none' }, map); h.style.animationDelay = -d + 's'; }
+  });
+  mail.inner.addEventListener('pointerdown', e => {
+    e.stopPropagation(); if (busy) return;
+    if (mode === 'code') { sfx.tap(); say("That's Dad's Mailbox. Switch to Drive to open it!"); return; }
+    sfx.honk(); say("To Dad's Mailbox!");
+    safe(driveTo([7, 4], () => enter('mailbox')));
+  });
+  const home = node(map, 865, 858); shadow(home, 95, 16); home.appendChild(home.inner); home.inner.classList.add('tap', 'bldg'); homeHouse(home.inner);
   home.inner.addEventListener('pointerdown', e => {
     e.stopPropagation(); if (busy) return;
     if (mode === 'drive') safe(driveTo([6, 4], () => say("Home sweet home! You can pick the pink car or the Mars rover on the right.")));
@@ -230,7 +259,7 @@ export async function town(run, arg) {
     if (mode === 'drive') {
       wrapText(panel, 1399, 470, 'Tap a building and Booboo will drive there!', 30, 20, { fill: '#6a1b4d' });
       const P = node(panel, 1399, 640); P.inner.classList.add('bob');
-      ['🕷️', '🌈', '🚀', '🌱', '🧁', '🚂'].forEach((e, i) => txt(P.inner, -100 + (i % 3) * 100, (i < 3 ? -45 : 45), e, 60, { class: 'emoji' }));
+      ['🕷️', '🎵', '🌈', '🚀', '🌱', '🧁', '🚂', '💌'].forEach((e, i) => txt(P.inner, -126 + (i % 4) * 84, (i < 4 ? -45 : 45), e, 54, { class: 'emoji' }));
       wrapText(panel, 1399, 790, 'Try Code mode to program Booboo\'s route!', 24, 26, { fill: '#7e57c2' });
       return;
     }
